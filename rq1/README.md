@@ -5,7 +5,7 @@ In this directory with Python 3.11 or 3.12, run
     python -m pip install -r requirements.txt
     python run.py
 
-The main run uses local data and CPU only. It rewrites results/, including the Matplotlib budget figure. Copy results/RQ1_budget.pdf to figures/ in the manuscript directory after a change. Tables are transcribed from the CSVs.
+The main run uses local data and CPU only. It rewrites results/, including the Matplotlib budget figure.
 
 ## Inputs and provenance
 
@@ -15,6 +15,6 @@ The main run uses local data and CPU only. It rewrites results/, including the M
 
 ## Outputs
 
-early.py uses 20,000 developer draws and recomputes imputations within each draw. late.py retains the historical 5,000-draw diagnostics. Table 6 uses planning/results/late_boundary.csv with 20,000 developer draws, including the joint returning-cohort decomposition. In decomposition.csv, restriction plus shift_pp plus additional_total_tasks equals shift_clean_pp. The legacy n_old column includes flagged observations. Use n_clean for the broader initial comparison. The returning cohort has no extra eligible totals. Selection bounds concern log-normalized durations. linked.py uses 50,000 solution draws within groups. budget.py varies gain and review independently on the specified grid and pools by hours. Positive numbers indicate hours released.
+early.py uses 20,000 developer draws and recomputes imputations within each draw. late.py reports point estimates only. Table 6 uses planning/results/late_boundary.csv with 20,000 developer draws, including the joint returning-cohort decomposition. In decomposition.csv, restriction plus shift_pp plus additional_total_tasks equals shift_clean_pp. The n_old column includes flagged observations. Use n_clean for the broader initial comparison. The returning cohort has no extra eligible totals. Selection bounds concern log-normalized durations. linked.py uses 50,000 solution draws within groups. budget.py varies gain and review independently on the specified grid and pools by hours. Positive numbers indicate hours released.
 
 checks/ holds archived numerical targets for the METR and linked-solution estimates and a regression fixture for the budget grid. run.py compares numeric outputs with an absolute tolerance of 1e-7. The checks verify computation given the inputs, not external validity.

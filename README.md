@@ -10,7 +10,7 @@ Replication package for *From AI Productivity Claims to Software Effort Forecast
 
 ![Study design showing how METR, Echoes of AI and CESAW inform measurement boundaries, task forecasts and the aggregation of errors across developers and time periods.](docs/study-design.png)
 
-[Open the vector figure](figures/Study_design.pdf) · [Explore all seven figures](figures/) · [Trace the 19 tables and three findings](docs/MANUSCRIPT.md)
+[Open the vector figure](figures/Study_design.pdf) · [Explore all seven figures](figures/) · [Trace the 19 tables and four findings](docs/MANUSCRIPT.md)
 
 Read the diagram from top to bottom. Start with the unit of the productivity claim. A change in throughput can inform a time estimate if the workload and quality target remain comparable. A count of merged pull requests alone cannot tell us how many hours developers worked.
 
@@ -117,8 +117,8 @@ The same flag works with `from_sources.py`. The two diagrams require `Liberation
 | File in the new output directory | What it records |
 |---|---|
 | `run.json` | Environment, duration and regenerated outputs |
-| `findings.csv` | 78 numerical checks, including paired intervals and calibration gaps |
-| `tables/checks.csv` | 180 values from nine manually typeset tables |
+| `findings.csv` | Paired intervals, calibration gaps and other numerical results |
+| `tables/checks.csv` | Numerical comparisons for nine manually typeset tables |
 | `tables/` | Nine CSV tables and six LaTeX fragments. Four other tables are conceptual. |
 | `figures/` | Seven PDF figures |
 
@@ -137,8 +137,8 @@ With Node.js installed, run the calculator tests with `node model_checks/test_ca
 
 </details>
 
-## Attribution and reuse
+## Citation and data sources
 
-When reporting a result, identify *From AI Productivity Claims to Software Effort Forecasts*, the repository commit and the workflow you ran. Cite the original datasets you used. Their attribution and redistribution conditions are documented in the [source register](docs/SOURCES.md).
+See [CITATION.cff](CITATION.cff) for citation metadata. When reporting a result, identify *From AI Productivity Claims to Software Effort Forecasts*, the repository commit and the workflow you ran. Cite the original datasets you used. Source references and available license information are listed in the [source register](docs/SOURCES.md).
 
 [SHA256SUMS](SHA256SUMS) covers all distribution files except the manifest itself. Keep assertions enabled and preserve the reference files when investigating a failed check.

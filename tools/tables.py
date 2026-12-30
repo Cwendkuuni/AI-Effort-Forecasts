@@ -33,13 +33,13 @@ def build():
     h=read('rq2/analysis/paired.csv').set_index(['model','reference'])
     z=read('rq2/analysis/transfers.csv').query("cohort=='New_refit'").set_index(['model','comparator'])
     matrix(8,[[*h.loc[p,['MAE_delta','lower','upper']],*z.loc[p,['delta_MAE','low','high']]] for p in [('M2','M1'),('M2','M0'),('M3','M0'),('M9','M0'),('M9','M8')]])
-    matrix(13,[[len(e) if k!='complete' else e.post_review_implementation_time.count(),*ae.loc[k,['estimate','lo','hi']]] for k in ['primary','zero','pooled','median','complete']])
+    matrix(14,[[len(e) if k!='complete' else e.post_review_implementation_time.count(),*ae.loc[k,['estimate','lo','hi']]] for k in ['primary','zero','pooled','median','complete']])
     q=read('rq3/results/rankings.csv').set_index('row_0').reindex(index=[True,False],columns=['True','False']).values
     q=np.vstack((q,q.sum(0)))
-    matrix(16,np.c_[q,q.sum(1)].tolist())
-    matrix(17,[[v.task_mean,v.developer_mean,*([v.lower,v.upper] if v.sample=='Early' else [])] for v in read('validity_checks/forecast_checks.csv').itertuples()])
+    matrix(17,np.c_[q,q.sum(1)].tolist())
+    matrix(18,[[v.task_mean,v.developer_mean,*([v.lower,v.upper] if v.sample=='Early' else [])] for v in read('validity_checks/forecast_checks.csv').itertuples()])
     w=read('threshold/rerun/scores.csv').set_index(['group','rule'])
-    matrix(18,[[*w.loc[(k,'M0'),['n','above240','dev_above240']],*[w.loc[(k,j),'MAE'] for j in ('M0','M2','Selective')],*[w.loc[(k,j),'signed_h'] for j in ('M0','Selective')]] for k in ['Discovery','Returning','Early']])
+    matrix(19,[[*w.loc[(k,'M0'),['n','above240','dev_above240']],*[w.loc[(k,j),'MAE'] for j in ('M0','M2','Selective')],*[w.loc[(k,j),'signed_h'] for j in ('M0','Selective')]] for k in ['Discovery','Returning','Early']])
 def extract(root):
     # Read only result rows from the typeset tables. Drop rule identifiers.
     out={}
@@ -49,16 +49,16 @@ def extract(root):
       (6,'5.1.rq1',['Early','Late',r'\quad Returning',r'\quad New'],1),
       (7,'5.1.rq1',['Initial implementation','Manual extension alone','Initial plus one extension'],1),
       (8,'5.2.rq2',['M2 vs.','M3 vs.','M9 vs.'],1),
-      (13,'appendix-a',['Within-arm mean','Zero','Pooled mean','Within-arm median','Complete cases'],1),
-      (16,'appendix-c',['Recorded plans','Pooled rate','Total'],1),
-      (17,'appendix-d',['Early','Late'],2),
-      (18,'appendix-e',['Late new','Late returning','Early'],1)]:
+      (14,'appendix-a',['Within-arm mean','Zero','Pooled mean','Within-arm median','Complete cases'],1),
+      (17,'appendix-c',['Recorded plans','Pooled rate','Total'],1),
+      (18,'appendix-d',['Early','Late'],2),
+      (19,'appendix-e',['Late new','Late returning','Early'],1)]:
         rows=[]
         for line in (root/'Sections'/(filename+'.tex')).read_text().splitlines():
             if '&' not in line or not line.strip().startswith(tuple(starts)):continue
             fields=line.split('&')
             text=' '.join(fields[skip:])
-            if i in (4,16):text=text.replace(',','')
+            if i in (4,17):text=text.replace(',','')
             vals=re.findall(r'[-+]?\d+(?:\.\d+)?',text)
             if i==3 and '---' in text:vals.insert(1,None)
             rows.append([' '.join(fields[:skip]).strip(),vals])
@@ -70,10 +70,10 @@ headers={
 6:'sample tasks initial_pct total_pct change_pp low_pp high_pp',
 7:'stage ai_min manual_min reduction_pct low_pct high_pct',
 8:'contrast early_min early_low early_high late_min late_low late_high',
-13:'imputation tasks gain_pct low_pct high_pct',
-16:'project_winner plans_win_total rate_wins_total total',
-17:'contrast task_mean_min developer_mean_min lower_bound_min upper_bound_min',
-18:'cohort tasks affected_tasks affected_developers baseline_mae_min revised_mae_min selective_mae_min baseline_signed_h selective_signed_h'}
+14:'imputation tasks gain_pct low_pct high_pct',
+17:'project_winner plans_win_total rate_wins_total total',
+18:'contrast task_mean_min developer_mean_min lower_bound_min upper_bound_min',
+19:'cohort tasks affected_tasks affected_developers baseline_mae_min revised_mae_min selective_mae_min baseline_signed_h selective_signed_h'}
 def clean(s):return ' '.join(s.replace(r'\quad ','').replace('\\','').split())
 data={}
 refpath=Path(__file__).with_name('targets.json')
@@ -100,7 +100,7 @@ if __name__=='__main__':
             writer.writerow(names)
             for (name,_),row in zip(labels,rows):
                 writer.writerow([clean(name),*row,*(['']*(len(names)-len(row)-1))])
-    for k,path in {19:'planning/results/gaps',9:'planning/results/estimands',10:'planning/results/calendar',11:'rq3/results/workloads',14:'rq2/analysis/rules',15:'rq2/analysis/calibration'}.items():
+    for k,path in {10:'planning/results/gaps',9:'planning/results/estimands',11:'planning/results/calendar',12:'rq3/results/workloads',15:'rq2/analysis/rules',16:'rq2/analysis/calibration'}.items():
         shutil.copyfile(path+'.tex',output/f'table_{k:02}.tex')
     pd.DataFrame(records,columns=['table','row','field','computed','printed','status']).to_csv(output/'checks.csv',index=False)
     print(len(records),'rounded entries verified in nine tables')

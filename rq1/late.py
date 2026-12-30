@@ -1,4 +1,4 @@
-"""Audit Late, reproduce archived estimates and explore measurement sensitivity."""
+"""Measure the effect of selection and revision time in Late."""
 from pathlib import Path
 import numpy as np,pandas as pd
 O=Path('results');O.mkdir(exist_ok=True)
@@ -18,21 +18,13 @@ old=raw.query("status!='ditched' and u>0 and p>0")
 assert (len(old),len(total),len(matched))==(900,827,824)
 raw.groupby(['status','isPanelDeveloper','a']).agg(tasks=('id','size'),developers=('developerId','nunique'),zeros=('v',lambda x:x.eq(0).sum()),missing=('v',lambda x:x.isna().sum())).to_csv(O/'flow.csv')
 def sub(d,j):return d if j==0 else d[d.isPanelDeveloper==(j==1)]
-def draws(d,seed,n):
-    ix,ids=pd.factorize(d.developerId);k=len(ids)
-    rng=np.random.default_rng(seed)
-    yield np.ones((1,len(d)))
-    for _ in range(n//250):
-        z=rng.integers(k,size=(250,k))
-        wt=np.zeros((250,k));np.add.at(wt,(np.arange(250)[:,None],z),1)
-        yield wt[:,ix]
 def gain(d,y,w):
     x=np.log(d.p.to_numpy());a=d.a.to_numpy()
     c=x-(w@x/w.sum(1))[:,None];r=a-(w@a/w.sum(1))[:,None]
     r-=c*((w*c*r).sum(1)/(w*c*c).sum(1))[:,None]
     beta=(w*r@np.log(np.asarray(y)))/(w*r*r).sum(1)
     return 100*np.expm1(-beta)
-def stat(d,w,extended=True):
+def stat(d,w):
     t=d.t.to_numpy();p=d.p.to_numpy();a=d.a.to_numpy()
     g=gain(d,t,w)
     u=d.u.to_numpy();v=d.v.to_numpy();first=gain(d,u,w)
@@ -45,13 +37,8 @@ def stat(d,w,extended=True):
     for k in (5,15,30):
         values.append(gain(d,t+k*(v==0),w))
     return np.array(values).T
-def resample(d,seed,n,extended):
-    z=np.vstack([stat(d,w,extended) for w in draws(d,seed,n)])
-    assert np.isfinite(z[:,:6]).all() and np.isfinite(z[:,7:]).all()
-    if extended: counts.append([len(d),int(np.isfinite(z[1:,6]).sum()),*np.quantile(z[1:,2],[.05,.95])])
-    return z[0],np.nanpercentile(z[1:],[2.5,97.5],axis=0)
 def single(d,y):return gain(d,y,np.ones((1,len(d))))[0]
-counts=[];rows=[];comp=[];effects=[];attr=[];arms=[];het=[];zeros=[];grid=[]
+comp=[];effects=[];attr=[];arms=[];het=[];zeros=[];grid=[]
 def trimmean(x,r,high):
     v=np.sort(x)
     if high:v=v[::-1]
@@ -59,12 +46,12 @@ def trimmean(x,r,high):
     return np.average(v,weights=w)
 for j,label in enumerate(['All','Panel','New']):
     d=sub(total,j);m=sub(matched,j);z=sub(old,j)
-    vals,bci=resample(m,42,5000,True)
+    vals=stat(m,np.ones((1,len(m))))[0]
     clean=z[~z.status.isin(['corrupted','cheating'])]
     oldg=single(z,z.u);cg=single(clean,clean.u)
-    comp.append([label,len(z),oldg,len(clean),cg,len(m),vals[0],vals[1],vals[2],*bci[:,2],single(d,d.t),single(d,d.t)-oldg,single(d,d.t)-cg])
+    comp.append([label,len(z),oldg,len(clean),cg,len(m),vals[0],vals[1],vals[2],single(d,d.t),single(d,d.t)-oldg,single(d,d.t)-cg])
     metrics=['initial','total','paired_shift_pp','normalized_minutes','post_diff_minutes','post_positive_diff_pp','positive_minutes_diff','zeros_plus_5','zeros_plus_15','zeros_plus_30']
-    for k,key in enumerate(metrics):effects.append([label,key,vals[k],*bci[:,k],counts[-1][1] if k==6 else 5000])
+    for k,key in enumerate(metrics):effects.append([label,key,vals[k]])
     for arm,q in m.groupby('a'):
         arms.append([label,arm,len(q),q.v.eq(0).sum(),q.v.mean(),q.v[q.v>0].mean(),q.v.sum()/q.u.sum()])
     for k in (0,5,15,30,60):
@@ -82,8 +69,8 @@ for j,label in enumerate(['All','Panel','New']):
         bounds=sorted([100*np.expm1((1-2*hi)*(trimmean(score[d.a==hi],r,b)-score[d.a!=hi].mean())) for b in (True,False)])
         attr.append([label,len(f),rates[0],rates[1],sel[0],sel[1],hi,r,100*np.expm1(score[d.a==0].mean()-score[d.a==1].mean()),*bounds])
 for name,cols,records in [
-('boundary','cohort n_old initial_old n_clean initial_clean n_matched initial_matched total_matched shift_pp low high total_eligible shift_old_pp shift_clean_pp',comp),
-('effects','cohort metric estimate low high bootstrap_valid',effects),('post','cohort ai n zeros mean mean_positive post_over_initial',arms),
+('boundary','cohort n_old initial_old n_clean initial_clean n_matched initial_matched total_matched shift_pp total_eligible shift_old_pp shift_clean_pp',comp),
+('effects','cohort metric estimate',effects),('post','cohort ai n zeros mean mean_positive post_over_initial',arms),
 ('asymmetric_zeros','cohort changed_arm add_minutes gain',zeros),('influence','cohort omitted gain shift_pp',het),
 ('selection','cohort n completion0 completion1 selection0 selection1 trimmed_arm fraction gain_ratio gain_low gain_high',attr)]:
     frame=pd.DataFrame(records,columns=cols.split());frame.to_csv(O/(name+'.csv'),index=False)

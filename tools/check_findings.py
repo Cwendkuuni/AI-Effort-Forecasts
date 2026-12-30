@@ -1,4 +1,4 @@
-"""Numerical snapshot checks. IDs identify historical assertions."""
+"""Numerical snapshot checks. Each ID identifies a numerical test."""
 import pandas as pd
 from pathlib import Path
 if not __debug__:raise RuntimeError('Assertions required')

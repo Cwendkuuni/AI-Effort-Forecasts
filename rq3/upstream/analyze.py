@@ -102,12 +102,3 @@ for i in range(100):
     bs.extend(a[:,0]/a[:,1])
 lo,hi=np.percentile(bs,[2.5,97.5])
 print(save([dict(n=len(z),repos=z.repo_id.nunique(),delta=loss.mean(),lower=lo,upper=hi)],'paired'))
-# Independent feasibility frame selected only from the development period
-dev=p[(p.month>='2025-07')&(p.month<'2025-12')]
-frame=dev.groupby('repo_id').agg(n=('agent','size'),agents=('agent','nunique'),months=('month','nunique'))
-frame=frame[(frame.n>=20)&(frame.months>=3)].join(repos.set_index('id'))
-frame=frame[frame.full_name.notna()].sort_index()
-frame=frame.sample(frac=1,random_state=20261228).reset_index()
-frame['rank']=np.arange(1,len(frame)+1)
-print(len(frame),'candidates')
-save(frame.head(150),'release_screen')

@@ -1,4 +1,4 @@
-"""Run from the full manuscript tree. Verify discussion arithmetic on the saved forecasts."""
+"""Run from the repository root. Verify discussion arithmetic on the saved forecasts."""
 from pathlib import Path
 import csv,math
 from fractions import Fraction as F

@@ -19,4 +19,4 @@ from tables import extract
 if extract(src)!=json.loads(Path(__file__).with_name('targets.json').read_text()):
     raise ValueError('Mismatch in hand-typeset numerical rows')
 if not (run/'tables/checks.csv').exists():raise ValueError('Missing calculated table checks')
-print('Printed rows match in Tables 3, 4, 6, 7, 8, 13, 16, 17 and 18')
+print('Printed rows match in Tables 3, 4, 6, 7, 8, 14, 17, 18 and 19')

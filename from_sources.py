@@ -13,7 +13,8 @@ if not __debug__:raise RuntimeError('Assertions required')
 import pyarrow
 dst=args.output.resolve()
 cache=args.cache.resolve()
-if dst.exists() or dst in cache.parents or cache==dst:raise FileExistsError(dst)
+if dst.exists():cli.error(f'Output already exists: {dst}. Choose a new directory to preserve previous results.')
+if dst in cache.parents or cache==dst:cli.error('Keep source data outside the output directory.')
 if args.paper and not args.diagrams:cli.error('--paper requires --diagrams')
 for key in ('OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','OMP_NUM_THREADS','NUMEXPR_NUM_THREADS'):os.environ[key]='1'
 def run(script,*params):

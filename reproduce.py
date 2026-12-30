@@ -20,6 +20,7 @@ if args.verify_only:sys.exit(0)
 dest=args.output.resolve()
 folders=['planning','threshold','rq1','rq2','rq3','validity_checks','model_checks','methods_checks','design','figures']
 if any(base/f in dest.parents for f in folders):raise ValueError('Choose an output outside module directories')
+if dest.exists():cli.error(f'Output already exists: {dest}. Choose a new directory to preserve previous results.')
 dest.mkdir(parents=True,exist_ok=False)
 for folder in folders:
     shutil.copytree(base/folder,dest/folder,ignore=shutil.ignore_patterns('__pycache__','.venv','data','*.parquet'))
