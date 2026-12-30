@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+/source-data/
+/overlays/
+/output*/
+/reproduced*/
+/runs/
+*.parquet
+/rq1/upstream_echo/data/
+/rq1/upstream_echo/results/
+/rq3/upstream/data/
+/rq3/upstream/results/

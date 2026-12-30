@@ -1,0 +1,3 @@
+Early held developers: 16 scored tasks: 127 maximum deviation (min): 1.0231815394945443e-12
+Late AI-allowed: 459 including new cohort: 388 maximum deviation (min): 6.821210263296962e-13
+All 11 point rules unchanged after replacing held-out durations. Evaluation membership held fixed.

@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Revising an effort forecast</title>
+<style>
+*{box-sizing:border-box}body{margin:4vw auto;max-width:970px;padding:0 20px;color:#18384e;font:16px/1.45 system-ui;background:#fafbf9}header{border-top:4px solid;padding:18px 0}small{letter-spacing:.11em;font-weight:650;font-size:12px}h1{font:normal clamp(30px,5vw,47px) Georgia;margin:12px 0}p{margin:8px 0}main{display:grid;grid-template-columns:1fr 1.1fr;gap:26px}form{display:grid;gap:12px;align-content:start}label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px}input,button,select{border:1px solid #abbac0;background:white;border-radius:4px;color:inherit;padding:8px;font:inherit}input{width:102px;text-align:right}button{cursor:pointer}button:hover,button:focus{background:#e2eef2}article{padding:22px;background:#eaf1f3;border-top:2px solid #18384e}strong{font-variant-numeric:tabular-nums}#total{font:36px Georgia}hr{border:none;border-top:1px solid #bbcbd0;margin:18px 0}b{display:block;height:8px;background:#206a67;margin:6px 0 12px}footer{margin-top:24px;padding-top:12px;border-top:1px solid #bbcbd0;font-size:14px}#err{color:#903017}select{max-width:56%}@media(max-width:720px){main{grid-template-columns:1fr}}
+</style>
+<header><small>SOFTWARE EFFORT · SECTIONS 3 AND 6</small><h1>Should we revise the estimate?</h1><p>Keep output and quality fixed. Enter person-hours for two disjoint parts of the original estimate.</p></header>
+<main><form id="form">
+<label>Example<select id="preset"><option>Coding only</option><option>More review</option><option>Review + audit</option><option>Review break-even</option><option>All other work at break-even</option><option>CESAW · pooled</option><option>Two packages · one shared audit</option><option>Two packages · separate audits</option><option disabled>Custom</option></select></label>
+<label>Baseline hours H<input id="h" type="number" step="any" value="100" required></label>
+<label>Covered hours Hs<input id="a" type="number" step="any" min="0" value="20" required></label>
+<label>Throughput change g (%)<input id="g" type="number" step="any" value="30" required></label>
+<label>Other affected hours Hb<input id="b" type="number" step="any" min="0" value="0" required></label>
+<label>Change in these hours d (%)<input id="d" type="number" step="any" value="0" required></label>
+<label>New work F (hours)<input id="f" type="number" step="any" min="0" value="0" required></label>
+<label>Recorded hours Y (optional)<input id="y" type="number" min="0" step="any" value="99"></label>
+<button type="button" id="reset">Restore opening example</button></form>
+<article aria-live="polite"><p id="err"></p><div id="results"><small>REVISED FORECAST</small><p id="total"></p><p id="delta"></p><hr>
+Baseline <strong id="old"></strong><b id="bar1" style="background:#658295"></b>Revised <strong id="new"></strong><b id="bar2"></b>
+<hr><small>BREAK-EVEN</small><p id="limit"></p><hr><small>FORECAST ACCURACY</small><p id="test"></p></div></article></main>
+<footer>Revised hours = H − Hs × g / (1 + g) + Hb × d + F, with rates expressed as fractions. Recorded hours are used only to score forecasts. The two-package examples assume 199 hours recorded for illustration. Change the audit frequency by selecting a different example. The CESAW example applies a hypothetical throughput gain to 36 historical projects with recorded coding time. No AI effect is inferred from those records. All calculations run locally.</footer>
+<script>
+const el=id=>document.getElementById(id),keys=['h','a','g','b','d','f','y'],fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),put=(i,t)=>el(i).textContent=t;
+function update(){
+const [h,a,g,b,d,f,y]=keys.map(k=>el(k).valueAsNumber),exists=el('y').value!=='';
+const ok=[h,a,g,b,d,f].every(Number.isFinite)&&h>0&&g> -100&&d>=-100&&Math.min(a,b,f)>=0&&a+b<=h&&(!exists||y>=0)&&!el('y').validity.badInput;
+el('results').hidden=!ok;put('err',ok?'':'Check inputs. Baseline hours must be positive. Covered and other affected hours must be nonnegative and fit inside H. Throughput must exceed −100% and other hours cannot fall by more than 100%. New and recorded hours cannot be negative.');if(!ok)return;
+const gross=a*g/(100+g),r=h-gross+b*d/100+f,t=100*(gross-f)/b,mid=(h+r)/2,eps=1e-9;
+put('total',fmt(r)+' h');put('old',fmt(h)+' h');put('new',fmt(r)+' h');put('delta',Math.abs(h-r)<eps?'Unchanged budget':fmt(Math.abs(h-r))+' h '+(r<h?'below':'above')+' baseline ('+fmt(100*Math.abs(h-r)/h)+'%)');
+el('bar1').style.width=100*h/Math.max(h,r)+'%';el('bar2').style.width=100*r/Math.max(h,r)+'%';
+put('limit',b===0?'No hours exposed to d. Compare '+fmt(gross)+' h released with '+fmt(f)+' h of new work.':t< -100?'Even removing the affected activity cannot cover the added work.':'The budget balances at d = '+fmt(t)+'%. A strict saving requires a lower rate.');
+const delta=Math.abs(r-y)-Math.abs(h-y);
+put('test',(Math.abs(h-r)<eps?'The forecasts coincide.':'A revision helps if actual hours fall '+(r<h?'below ':'above ')+fmt(mid)+' h (rounded).')+(exists?' Absolute error changes from '+fmt(Math.abs(h-y))+' to '+fmt(Math.abs(r-y))+' h. '+(Math.abs(delta)<eps?'Tie.':delta<0?'Revision improves accuracy.':'Original estimate is closer.'):''));
+}
+function set(i){const v=[[100,20,30,0,0,0,99],[100,20,30,10,20,0,99],[100,20,30,10,20,3,99],[100,20,30,10,600/13,0,99],[100,20,30,80,75/13,0,99],[129912.2,950221/60,30,11273.75,0,0,''],[200,40,30,20,20,3,199],[200,40,30,20,20,6,199]][i];keys.forEach((k,j)=>el(k).value=v[j]);el('preset').selectedIndex=i;update()}
+el('preset').onchange=e=>set(e.target.selectedIndex);el('reset').onclick=()=>set(0);el('form').onsubmit=e=>e.preventDefault();keys.forEach(k=>el(k).oninput=()=>{el('preset').selectedIndex=8;update()});set(0)
+</script></html>

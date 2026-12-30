@@ -1,0 +1,25 @@
+wave,direction,threshold,count,total
+Early,Error decreased,0,53,127
+Early,Error decreased,15,32,127
+Early,Error decreased,30,19,127
+Early,Error decreased,60,3,127
+Early,Error decreased,90,0,127
+Early,Error decreased,120,0,127
+Early,Error increased,0,74,127
+Early,Error increased,15,46,127
+Early,Error increased,30,25,127
+Early,Error increased,60,7,127
+Early,Error increased,90,0,127
+Early,Error increased,120,0,127
+Late (new),Error decreased,0,174,388
+Late (new),Error decreased,15,120,388
+Late (new),Error decreased,30,84,388
+Late (new),Error decreased,60,48,388
+Late (new),Error decreased,90,25,388
+Late (new),Error decreased,120,16,388
+Late (new),Error increased,0,214,388
+Late (new),Error increased,15,116,388
+Late (new),Error increased,30,67,388
+Late (new),Error increased,60,22,388
+Late (new),Error increased,90,10,388
+Late (new),Error increased,120,8,388
